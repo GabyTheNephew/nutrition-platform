@@ -18,10 +18,6 @@ export class UserProfileApiService {
     return this.http.get<UserProfile>(`${this.API_URL}/${profileId}`);
   }
 
-  getProfileByUserId(userId: string): Observable<UserProfile> {
-    return this.http.get<UserProfile>(`${this.API_URL}/user/${userId}`);
-  }
-
   createProfile(profile: UserProfileCreate): Observable<UserProfile> {
     return this.http.post<UserProfile>(this.API_URL, profile);
   }

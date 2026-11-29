@@ -28,6 +28,14 @@ export function extractErrorMessage(err: any, fallbackMessage: string): string {
     return 'Unable to reach the server (API Gateway offline or network error).';
   }
 
+  if (err.status === 401) {
+    return 'Session expired. Please log in again.';
+  }
+
+  if (err.status === 403) {
+    return 'You do not have permission to perform this action.';
+  }
+
   if (err.status === 404) {
     return 'The requested resource was not found on the server (404).';
   }
