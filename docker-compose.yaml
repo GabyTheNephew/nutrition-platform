@@ -45,6 +45,8 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
       EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8081:8081"
     depends_on:
@@ -69,6 +71,8 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
       EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8082:8082"
     depends_on:
@@ -91,6 +95,8 @@ services:
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AI_API_KEY: ${AI_API_KEY:-gsk-placeholder}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.groq.com/openai}
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8083:8083"
     depends_on:
@@ -116,6 +122,8 @@ services:
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
       EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8084:8084"
     depends_on:
@@ -135,6 +143,8 @@ services:
     container_name: gatewayserver
     environment:
       EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8080:8080"
     depends_on:

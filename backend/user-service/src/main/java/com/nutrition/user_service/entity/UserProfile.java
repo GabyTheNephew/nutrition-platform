@@ -23,8 +23,8 @@ public class UserProfile {
     private UUID id;
 
     // Până la adăugarea Keycloak/OAuth2, folosim un identificator unic stabil
-    @Column(name = "user_id", nullable = false)
-    private UUID userId;
+    @Column(name = "user_id", nullable = false, unique = true)
+    private String userId;
 
     @Column(name = "display_name", nullable = false)
     private String displayName;

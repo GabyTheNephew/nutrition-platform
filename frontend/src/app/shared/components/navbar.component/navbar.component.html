@@ -2,6 +2,7 @@
   <div class="logo">
     <span class="logo-text">NutritionPlatform</span>
   </div>
+
   <nav class="nav-links">
     <a routerLink="/foods" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Food Catalog
@@ -19,4 +20,19 @@
       My Profile
     </a>
   </nav>
+
+  <div class="auth-section">
+    @if (auth.isAuthenticated$ | async) {
+      @if (auth.user$ | async; as user) {
+        <span class="user-email">{{ user.name || user.email }}</span>
+      }
+      <button type="button" class="btn-auth btn-logout" (click)="logout()">
+        Log Out
+      </button>
+    } @else {
+      <button type="button" class="btn-auth btn-login" (click)="login()">
+        Log In
+      </button>
+    }
+  </div>
 </header>

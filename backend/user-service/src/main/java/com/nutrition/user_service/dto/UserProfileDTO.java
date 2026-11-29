@@ -14,7 +14,7 @@ import java.util.UUID;
 public class UserProfileDTO {
 
     private UUID id;
-    private UUID userId;
+    private String userId;
     private String displayName;
     private Gender gender;
     private Integer age;

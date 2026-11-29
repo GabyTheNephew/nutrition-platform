@@ -8,7 +8,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "recipes")
+@Table(
+        name = "recipes",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "name"})
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,7 +23,10 @@ public class Recipe {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "user_id", nullable = false)
+    private String userId;
+
+    @Column(nullable = false)
     private String name;
 
     @Column(columnDefinition = "TEXT")
@@ -28,9 +34,8 @@ public class Recipe {
 
     @Column(nullable = false)
     @Builder.Default
-    private Integer servings = 1; // Numărul de porții pe care le produce rețeta
+    private Integer servings = 1;
 
-    // Macronutrienții TOTALI ai întregii rețete (calculați automat la salvare)
     @Column(nullable = false)
     private Double totalCalories;
 
@@ -47,7 +52,6 @@ public class Recipe {
     @Builder.Default
     private List<RecipeIngredient> ingredients = new ArrayList<>();
 
-    // Metodă ajutătoare pentru a lega bidirecțional ingredientele de rețetă
     public void addIngredient(RecipeIngredient ingredient) {
         ingredients.add(ingredient);
         ingredient.setRecipe(this);

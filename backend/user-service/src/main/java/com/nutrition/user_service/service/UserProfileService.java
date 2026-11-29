@@ -8,14 +8,11 @@ import com.nutrition.user_service.exception.BusinessException;
 import com.nutrition.user_service.exception.ResourceNotFoundException;
 import com.nutrition.user_service.mapper.UserProfileMapper;
 import com.nutrition.user_service.repository.IUserProfileRepository;
-import com.nutrition.user_service.service.IUserProfileService;
-import com.nutrition.user_service.service.NutritionCalculatorService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.NoSuchElementException;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -29,14 +26,11 @@ public class UserProfileService implements IUserProfileService {
 
     @Override
     @Transactional
-    public UserProfileDTO createProfile(UserProfileCreateDTO dto) {
-        UUID effectiveUserId = (dto.getUserId() != null) ? dto.getUserId() : UUID.randomUUID();
-
-        if (userProfileRepository.findByUserId(effectiveUserId).isPresent()) {
-            throw new BusinessException("Există deja un profil asociat acestui utilizator.");
+    public UserProfileDTO createProfile(String userId, UserProfileCreateDTO dto) {
+        if (userProfileRepository.findByUserId(userId).isPresent()) {
+            throw new BusinessException("A profile already exists for this user.");
         }
 
-        // Transmitem și dto.getGoalPace()
         NutritionCalculatorService.CalculationResult calc = calculatorService.calculate(
                 dto.getGender(),
                 dto.getAge(),
@@ -47,8 +41,7 @@ public class UserProfileService implements IUserProfileService {
                 dto.getGoalPace()
         );
 
-        dto.setUserId(effectiveUserId);
-        UserProfile newProfile = userProfileMapper.toEntity(dto, calc);
+        UserProfile newProfile = userProfileMapper.toEntity(userId, dto, calc);
         UserProfile saved = userProfileRepository.save(newProfile);
 
         return userProfileMapper.toDTO(saved);
@@ -56,11 +49,14 @@ public class UserProfileService implements IUserProfileService {
 
     @Override
     @Transactional
-    public UserProfileDTO updateProfile(UUID profileId, UserProfileCreateDTO dto) {
+    public UserProfileDTO updateProfile(UUID profileId, String userId, UserProfileCreateDTO dto) {
         UserProfile existingProfile = userProfileRepository.findById(profileId)
-                .orElseThrow(() -> new ResourceNotFoundException("Profilul cu ID-ul " + profileId + " nu a fost găsit."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile with ID " + profileId + " was not found."));
 
-        // Recalculăm cu noul goalPace
+        if (!existingProfile.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You are not allowed to modify another user's profile.");
+        }
+
         NutritionCalculatorService.CalculationResult calc = calculatorService.calculate(
                 dto.getGender(),
                 dto.getAge(),
@@ -78,11 +74,10 @@ public class UserProfileService implements IUserProfileService {
         existingProfile.setWeightKg(dto.getWeightKg());
         existingProfile.setActivityLevel(dto.getActivityLevel());
         existingProfile.setGoal(dto.getGoal());
-        existingProfile.setGoalPace(dto.getGoalPace() != null ? dto.getGoalPace() : GoalPace.MODERATE); // <-- NOU
+        existingProfile.setGoalPace(dto.getGoalPace() != null ? dto.getGoalPace() : GoalPace.MODERATE);
         existingProfile.setHealthConditions(dto.getHealthConditions() != null ? dto.getHealthConditions() : Set.of());
         existingProfile.setDietaryRestrictions(dto.getDietaryRestrictions() != null ? dto.getDietaryRestrictions() : Set.of());
 
-        // Actualizăm noile rezultate calculate
         existingProfile.setBmi(calc.bmi());
         existingProfile.setBmiCategory(calc.bmiCategory());
         existingProfile.setBmr(calc.bmr());
@@ -98,26 +93,22 @@ public class UserProfileService implements IUserProfileService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserProfileDTO getActiveProfile() {
-        UserProfile profile = userProfileRepository.findFirstByOrderByUpdatedAtDesc()
-                .orElseThrow(() -> new ResourceNotFoundException("Nu a fost găsit niciun profil salvat."));
-        return userProfileMapper.toDTO(profile);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public UserProfileDTO getProfileByUserId(UUID userId) {
+    public UserProfileDTO getProfileByUserId(String userId) {
         UserProfile profile = userProfileRepository.findByUserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("Profilul pentru utilizatorul cu ID " + userId + " nu a fost găsit."));
+                .orElseThrow(() -> new ResourceNotFoundException("Profile for user ID " + userId + " was not found."));
         return userProfileMapper.toDTO(profile);
     }
 
     @Override
     @Transactional
-    public void deleteProfile(UUID profileId) {
-        if (!userProfileRepository.existsById(profileId)) {
-            throw new ResourceNotFoundException("Profilul cu ID-ul " + profileId + " nu există.");
+    public void deleteProfile(UUID profileId, String userId) {
+        UserProfile existingProfile = userProfileRepository.findById(profileId)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile with ID " + profileId + " does not exist."));
+
+        if (!existingProfile.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You are not allowed to delete another user's profile.");
         }
-        userProfileRepository.deleteById(profileId);
+
+        userProfileRepository.delete(existingProfile);
     }
 }

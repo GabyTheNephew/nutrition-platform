@@ -14,9 +14,6 @@ import java.util.UUID;
 @Builder
 public class UserProfileCreateDTO {
 
-    // Identificator utilizator (opțional din frontend momentan; dacă lipsește, se generează un UUID implicit)
-    private UUID userId;
-
     @NotBlank(message = "Numele afișat este obligatoriu.")
     @Size(min = 2, max = 50, message = "Numele trebuie să aibă între 2 și 50 de caractere.")
     private String displayName;

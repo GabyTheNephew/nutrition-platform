@@ -9,6 +9,7 @@ import com.nutrition.meal_prep_service.repository.GroceryPriceHistoryRepository;
 import com.nutrition.meal_prep_service.repository.MealPlanRepository;
 import com.nutrition.meal_prep_service.repository.RecipeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +26,13 @@ public class MealPlanService implements IMealPlanService {
 
     @Override
     @Transactional
-    public MealPlanDTO createMealPlan(MealPlanCreateDTO dto) {
+    public MealPlanDTO createMealPlan(String userId, MealPlanCreateDTO dto) {
         if (dto.getEndDate().isBefore(dto.getStartDate())) {
             throw new BusinessException("End date cannot be before start date.");
         }
 
         MealPlan mealPlan = MealPlan.builder()
+                .userId(userId)
                 .name(dto.getName())
                 .startDate(dto.getStartDate())
                 .endDate(dto.getEndDate())
@@ -44,6 +46,10 @@ public class MealPlanService implements IMealPlanService {
 
             Recipe recipe = recipeRepository.findById(itemDto.getRecipeId())
                     .orElseThrow(() -> new ResourceNotFoundException("Recipe not found: " + itemDto.getRecipeId()));
+
+            if (!recipe.getUserId().equals(userId)) {
+                throw new AccessDeniedException("You are not allowed to use another user's recipe in your meal plan.");
+            }
 
             MealPlanItem mealPlanItem = MealPlanItem.builder()
                     .recipe(recipe)
@@ -61,25 +67,34 @@ public class MealPlanService implements IMealPlanService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<MealPlanDTO> getAllMealPlans() {
-        return mealPlanRepository.findAll().stream()
+    public List<MealPlanDTO> getAllMealPlans(String userId) {
+        return mealPlanRepository.findAllByUserId(userId).stream()
                 .map(mealPlanMapper::toDTO)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public MealPlanDTO getMealPlanById(UUID id) {
+    public MealPlanDTO getMealPlanById(UUID id, String userId) {
         MealPlan mealPlan = mealPlanRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Meal plan with ID " + id + " was not found."));
+
+        if (!mealPlan.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You are not allowed to access another user's meal plan.");
+        }
+
         return mealPlanMapper.toDTO(mealPlan);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public ShoppingListResponseDTO generateShoppingList(UUID mealPlanId) {
+    public ShoppingListResponseDTO generateShoppingList(UUID mealPlanId, String userId) {
         MealPlan mealPlan = mealPlanRepository.findById(mealPlanId)
                 .orElseThrow(() -> new ResourceNotFoundException("Meal plan with ID " + mealPlanId + " was not found."));
+
+        if (!mealPlan.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You are not allowed to generate a shopping list for another user's meal plan.");
+        }
 
         Map<UUID, ShoppingListResponseDTO.ShoppingListItemDTO> aggregatedMap = new HashMap<>();
 
@@ -144,12 +159,14 @@ public class MealPlanService implements IMealPlanService {
 
     @Override
     @Transactional
-    public void deleteMealPlan(UUID id) {
-        if (!mealPlanRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Meal plan with ID " + id + " was not found.");
+    public void deleteMealPlan(UUID id, String userId) {
+        MealPlan mealPlan = mealPlanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Meal plan with ID " + id + " was not found."));
+
+        if (!mealPlan.getUserId().equals(userId)) {
+            throw new AccessDeniedException("You are not allowed to delete another user's meal plan.");
         }
 
-        mealPlanRepository.deleteById(id);
+        mealPlanRepository.delete(mealPlan);
     }
-
 }

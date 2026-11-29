@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IMealPlanService {
-    MealPlanDTO createMealPlan(MealPlanCreateDTO dto);
-    List<MealPlanDTO> getAllMealPlans();
-    MealPlanDTO getMealPlanById(UUID id);
-    ShoppingListResponseDTO generateShoppingList(UUID mealPlanId);
+    MealPlanDTO createMealPlan(String userId, MealPlanCreateDTO dto);
+    List<MealPlanDTO> getAllMealPlans(String userId);
+    MealPlanDTO getMealPlanById(UUID id, String userId);
+    ShoppingListResponseDTO generateShoppingList(UUID mealPlanId, String userId);
     GroceryPriceDTO recordGroceryPrice(GroceryPriceCreateDTO dto);
-    void deleteMealPlan(UUID id);
+    void deleteMealPlan(UUID id, String userId);
 }

@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.UUID;
 
 public interface IRecipeService {
-    RecipeDTO createRecipe(RecipeCreateDTO dto);
-    RecipeDTO updateRecipe(UUID id, RecipeCreateDTO dto);
-    List<RecipeDTO> getAllRecipes();
-    RecipeDTO getRecipeById(UUID id);
-    void deleteRecipe(UUID id);
+    RecipeDTO createRecipe(String userId, RecipeCreateDTO dto);
+    RecipeDTO updateRecipe(UUID id, String userId, RecipeCreateDTO dto);
+    List<RecipeDTO> getAllRecipes(String userId);
+    RecipeDTO getRecipeById(UUID id, String userId);
+    void deleteRecipe(UUID id, String userId);
 }
