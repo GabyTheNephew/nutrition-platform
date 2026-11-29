@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: ai-recipe-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH0_ISSUER_URI:https://dev-ykl22wz2pmahv326.us.auth0.com/}
   ai:
     openai:
       api-key: ${AI_API_KEY}
@@ -12,6 +17,9 @@ spring:
         options:
           model: openai/gpt-oss-120b
           temperature: 0.3
+
+auth0:
+  audience: ${AUTH0_AUDIENCE:https://api.nutrition-platform.com}
 
 eureka:
   client:

@@ -93,6 +93,8 @@ services:
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AI_API_KEY: ${AI_API_KEY:-gsk-placeholder}
       AI_BASE_URL: ${AI_BASE_URL:-https://api.groq.com/openai}
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8083:8083"
     depends_on:
