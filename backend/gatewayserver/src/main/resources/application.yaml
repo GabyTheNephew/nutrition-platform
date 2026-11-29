@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: gatewayserver
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${AUTH0_ISSUER_URI:https://dev-ykl22wz2pmahv326.us.auth0.com/}
   cloud:
     gateway:
       server:
@@ -36,6 +41,9 @@ spring:
               uri: lb://user-service
               predicates:
                 - Path=/api/user-profile/**
+
+auth0:
+  audience: ${AUTH0_AUDIENCE:https://api.nutrition-platform.com}
 
 eureka:
   client:
