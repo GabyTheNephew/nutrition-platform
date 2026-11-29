@@ -10,7 +10,7 @@ import java.util.UUID;
 @Repository
 public interface IUserProfileRepository extends JpaRepository<UserProfile, UUID> {
 
-    Optional<UserProfile> findByUserId(UUID userId);
+    Optional<UserProfile> findByUserId(String userId);
 
     // Găsește cel mai recent profil creat/actualizat (util ca profil activ implicit)
     Optional<UserProfile> findFirstByOrderByUpdatedAtDesc();

@@ -16,7 +16,7 @@ import java.util.UUID;
 @Component
 public class UserProfileMapper {
 
-    public UserProfile toEntity(UserProfileCreateDTO dto, CalculationResult calc) {
+    public UserProfile toEntity(String userId, UserProfileCreateDTO dto, CalculationResult calc) {
         if (dto == null) return null;
 
         Set<HealthCondition> conditions = (dto.getHealthConditions() != null)
@@ -33,7 +33,7 @@ public class UserProfileMapper {
         }
 
         return UserProfile.builder()
-                .userId(dto.getUserId() != null ? dto.getUserId() : UUID.randomUUID())
+                .userId(userId)
                 .displayName(dto.getDisplayName())
                 .gender(dto.getGender())
                 .age(dto.getAge())

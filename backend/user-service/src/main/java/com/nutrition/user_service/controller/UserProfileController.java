@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -19,32 +21,32 @@ public class UserProfileController {
     private final IUserProfileService userProfileService;
 
     @PostMapping
-    public ResponseEntity<UserProfileDTO> createProfile(@Valid @RequestBody UserProfileCreateDTO request) {
-        UserProfileDTO created = userProfileService.createProfile(request);
-        return new ResponseEntity<>(created, HttpStatus.CREATED); // 201 CREATED
+    public ResponseEntity<UserProfileDTO> createProfile(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UserProfileCreateDTO request) {
+        UserProfileDTO created = userProfileService.createProfile(jwt.getSubject(), request);
+        return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<UserProfileDTO> updateProfile(
             @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody UserProfileCreateDTO request) {
-        UserProfileDTO updated = userProfileService.updateProfile(id, request);
-        return ResponseEntity.ok(updated); // 200 OK
+        UserProfileDTO updated = userProfileService.updateProfile(id, jwt.getSubject(), request);
+        return ResponseEntity.ok(updated);
     }
 
-    @GetMapping("/active")
-    public ResponseEntity<UserProfileDTO> getActiveProfile() {
-        return ResponseEntity.ok(userProfileService.getActiveProfile());
-    }
-
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<UserProfileDTO> getProfileByUserId(@PathVariable UUID userId) {
-        return ResponseEntity.ok(userProfileService.getProfileByUserId(userId));
+    @GetMapping({"/active", "/me"})
+    public ResponseEntity<UserProfileDTO> getMyProfile(@AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(userProfileService.getProfileByUserId(jwt.getSubject()));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProfile(@PathVariable UUID id) {
-        userProfileService.deleteProfile(id);
+    public ResponseEntity<Void> deleteProfile(
+            @PathVariable UUID id,
+            @AuthenticationPrincipal Jwt jwt) {
+        userProfileService.deleteProfile(id, jwt.getSubject());
         return ResponseEntity.noContent().build();
     }
 }

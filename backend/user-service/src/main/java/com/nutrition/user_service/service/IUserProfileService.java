@@ -6,14 +6,8 @@ import com.nutrition.user_service.dto.UserProfileDTO;
 import java.util.UUID;
 
 public interface IUserProfileService {
-
-    UserProfileDTO createProfile(UserProfileCreateDTO dto);
-
-    UserProfileDTO updateProfile(UUID profileId, UserProfileCreateDTO dto);
-
-    UserProfileDTO getActiveProfile();
-
-    UserProfileDTO getProfileByUserId(UUID userId);
-
-    void deleteProfile(UUID profileId);
+    UserProfileDTO createProfile(String userId, UserProfileCreateDTO dto);
+    UserProfileDTO updateProfile(UUID profileId, String userId, UserProfileCreateDTO dto);
+    UserProfileDTO getProfileByUserId(String userId);
+    void deleteProfile(UUID profileId, String userId);
 }
