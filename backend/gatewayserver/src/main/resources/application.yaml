@@ -15,8 +15,7 @@ spring:
         webflux:
           discovery:
             locator:
-              enabled: true
-              lower-case-service-id: true
+              enabled: false
           routes:
             # Ruta 1: Food Catalog Service
             - id: food-catalog-service
