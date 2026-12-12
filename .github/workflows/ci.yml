@@ -71,19 +71,30 @@ jobs:
   # 4. Scanare dependențe & configurări cu Trivy (SCA + IaC)
   trivy-repo-scan:
     name: Vulnerability Scan (Trivy FS)
+    needs: [backend-build]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Restore Maven cache
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
       - name: Run Trivy vulnerability scanner on filesystem
         uses: aquasecurity/trivy-action@master
+        env:
+          TRIVY_OFFLINE_SCAN: 'true'
         with:
           scan-type: 'fs'
           scan-ref: '.'
+          scanners: 'vuln'
           severity: 'CRITICAL,HIGH'
           format: 'table'
-          exit-code: '0' # Schimbăm la '1' după prima rulare ca să devină gate strict
+          exit-code: '0'
 
   # 5. Build, Scanare Container & Publish în GitHub Container Registry (GHCR)
   docker-build-and-publish:
@@ -104,6 +115,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set lowercase image name
+        run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nutrition-platform/${{ matrix.service }}" >> "$GITHUB_ENV"
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -121,12 +135,12 @@ jobs:
           context: ./backend/${{ matrix.service }}
           file: ./backend/${{ matrix.service }}/Dockerfile
           load: true
-          tags: ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:latest
+          tags: ${{ env.IMAGE_NAME }}:latest
 
-      - name: Run Trivy vulnerability scanner on filesystem
+      - name: Scan built Docker image with Trivy
         uses: aquasecurity/trivy-action@master
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:latest
+          image-ref: ${{ env.IMAGE_NAME }}:latest
           format: 'table'
           severity: 'CRITICAL,HIGH'
           exit-code: '0'
@@ -134,6 +148,6 @@ jobs:
       - name: Push image to GHCR (only on main)
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         run: |
-          docker tag ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:latest ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:${{ github.sha }}
-          docker push ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:latest
-          docker push ghcr.io/${{ github.repository_owner }}/nutrition-platform/${{ matrix.service }}:${{ github.sha }}
+          docker tag ${{ env.IMAGE_NAME }}:latest ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          docker push ${{ env.IMAGE_NAME }}:latest
+          docker push ${{ env.IMAGE_NAME }}:${{ github.sha }}
