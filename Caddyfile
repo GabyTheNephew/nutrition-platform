@@ -1,0 +1,9 @@
+{$API_DOMAIN} {
+    # Blocăm accesul extern la /actuator/* (rămâne disponibil doar în rețeaua internă Docker)
+    handle /actuator/* {
+        respond 404
+    }
+
+    # Trimitem restul traficului criptat (HTTPS -> HTTP intern) către API Gateway
+    reverse_proxy gatewayserver:8080
+}

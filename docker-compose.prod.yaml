@@ -1,0 +1,162 @@
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy-proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      gatewayserver:
+        condition: service_healthy
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  eurekaserver:
+    image: ${IMAGE_REGISTRY}/eurekaserver:${IMAGE_TAG:-latest}
+    container_name: eurekaserver
+    environment:
+      JAVA_OPTS: "-Xms64m -Xmx192m"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  food-catalog-service:
+    image: ${IMAGE_REGISTRY}/food-catalog-service:${IMAGE_TAG:-latest}
+    container_name: food-catalog-service
+    environment:
+      DB_URL: ${DB_URL}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SHOW_SQL: "false"
+      EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  user-service:
+    image: ${IMAGE_REGISTRY}/user-service:${IMAGE_TAG:-latest}
+    container_name: user-service
+    environment:
+      DB_URL: ${DB_URL}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SHOW_SQL: "false"
+      EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  meal-prep-service:
+    image: ${IMAGE_REGISTRY}/meal-prep-service:${IMAGE_TAG:-latest}
+    container_name: meal-prep-service
+    environment:
+      DB_URL: ${DB_URL}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      SHOW_SQL: "false"
+      EUREKA_URI: http://eurekaserver:8761/eureka/
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  ai-recipe-service:
+    image: ${IMAGE_REGISTRY}/ai-recipe-service:${IMAGE_TAG:-latest}
+    container_name: ai-recipe-service
+    environment:
+      EUREKA_URI: http://eurekaserver:8761/eureka/
+      AI_API_KEY: ${AI_API_KEY}
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.groq.com/openai}
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+  gatewayserver:
+    image: ${IMAGE_REGISTRY}/gatewayserver:${IMAGE_TAG:-latest}
+    container_name: gatewayserver
+    environment:
+      EUREKA_URI: http://eurekaserver:8761/eureka/
+      FRONTEND_URL: ${FRONTEND_URL}
+      AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
+      AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      JAVA_OPTS: "-Xms64m -Xmx256m"
+    depends_on:
+      eurekaserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+    networks:
+      - nutrition-network
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+
+networks:
+  nutrition-network:
+    driver: bridge
