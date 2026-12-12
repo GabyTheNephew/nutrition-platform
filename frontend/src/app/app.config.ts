@@ -1,32 +1,30 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAuth0, authHttpInterceptorFn } from '@auth0/auth0-angular';
 
 import { routes } from './app.routes';
+import { environment } from '../environments/environment';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
+    provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authHttpInterceptorFn])),
     provideAuth0({
-      domain: 'dev-ykl22wz2pmahv326.us.auth0.com',
-      clientId: '3lVaX3yKiNVT7uQg4S5rO7M3js4wC3Dp',
-      useRefreshTokens: true,
-      cacheLocation: 'localstorage',
+      domain: environment.auth0.domain,
+      clientId: environment.auth0.clientId,
       authorizationParams: {
         redirect_uri: window.location.origin,
-        audience: 'https://api.nutrition-platform.com',
+        audience: environment.auth0.audience,
       },
       httpInterceptor: {
         allowedList: [
           {
-            uri: 'http://localhost:8080/api/*',
+            uri: `${environment.apiBaseUrl}/*`,
             tokenOptions: {
               authorizationParams: {
-                audience: 'https://api.nutrition-platform.com',
+                audience: environment.auth0.audience,
               },
             },
           },

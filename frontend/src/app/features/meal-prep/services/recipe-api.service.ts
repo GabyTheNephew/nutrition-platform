@@ -3,13 +3,14 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, concat, of } from 'rxjs';
 import { finalize, shareReplay, tap } from 'rxjs/operators';
 import { Recipe, RecipeCreate } from '../models/recipe.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RecipeApiService {
   private http = inject(HttpClient);
-  private readonly API_URL = 'http://localhost:8080/api/recipes';
+  private readonly API_URL = `${environment.apiBaseUrl}/recipes`;
 
   private cachedRecipes: Recipe[] | null = null;
   private lastFetchedTime: number = 0;
