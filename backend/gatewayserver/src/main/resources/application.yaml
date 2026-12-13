@@ -15,8 +15,7 @@ spring:
         webflux:
           discovery:
             locator:
-              enabled: true
-              lower-case-service-id: true
+              enabled: false
           routes:
             # Ruta 1: Food Catalog Service
             - id: food-catalog-service
@@ -45,6 +44,10 @@ spring:
 auth0:
   audience: ${AUTH0_AUDIENCE:https://api.nutrition-platform.com}
 
+app:
+  cors:
+    allowed-origins: ${FRONTEND_URL:http://localhost:4200}
+
 eureka:
   client:
     service-url:
@@ -53,3 +56,12 @@ eureka:
     fetch-registry: true
   instance:
     prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

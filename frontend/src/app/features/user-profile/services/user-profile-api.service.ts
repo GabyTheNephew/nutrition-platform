@@ -2,13 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { UserProfile, UserProfileCreate } from '../models/user-profile.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UserProfileApiService {
   private http = inject(HttpClient);
-  private readonly API_URL = 'http://localhost:8080/api/user-profile';
+  private readonly API_URL = `${environment.apiBaseUrl}/user-profile`;
 
   getActiveProfile(): Observable<UserProfile> {
     return this.http.get<UserProfile>(`${this.API_URL}/active`);

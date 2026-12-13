@@ -145,6 +145,7 @@ services:
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4200}
     ports:
       - "8080:8080"
     depends_on:

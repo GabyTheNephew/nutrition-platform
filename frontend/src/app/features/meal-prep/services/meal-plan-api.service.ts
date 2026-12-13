@@ -7,13 +7,14 @@ import {
   MealPlanCreate,
   ShoppingListResponse
 } from '../models/meal-plan.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MealPlanApiService {
   private http = inject(HttpClient);
-  private readonly API_URL = 'http://localhost:8080/api/meal-plans';
+  private readonly API_URL = `${environment.apiBaseUrl}/meal-plans`;
 
   private cachedPlans: MealPlan[] | null = null;
   private lastFetchedTime: number = 0;
