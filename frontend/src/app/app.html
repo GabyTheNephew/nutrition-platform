@@ -1,4 +1,10 @@
-<app-navbar></app-navbar>
-<main class="main-content">
-  <router-outlet></router-outlet>
-</main>
+@if (auth.isAuthenticated$ | async) {
+  <app-navbar></app-navbar>
+} @else {
+  <div class="auth-loading-screen">
+    <div class="spinner"></div>
+    <p>Checking session...</p>
+  </div>
+}
+
+<router-outlet></router-outlet>
