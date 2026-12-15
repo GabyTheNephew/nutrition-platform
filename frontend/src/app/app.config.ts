@@ -9,9 +9,11 @@ import { provideAuth0, authHttpInterceptorFn } from '@auth0/auth0-angular';
 
 import { routes } from './app.routes';
 import { environment } from '../environments/environment';
+import { firstLoginRefreshInterceptor } from './core/interceptors/first-login-refresh.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideHttpClient(withInterceptors([authHttpInterceptorFn, firstLoginRefreshInterceptor])),
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes),

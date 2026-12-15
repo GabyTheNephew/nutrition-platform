@@ -1,11 +1,13 @@
 import { Routes } from '@angular/router';
 import { authGuardFn } from '@auth0/auth0-angular';
 
+import { onboardingGuardFn } from './core/guards/onboarding.guard';
+
 export const routes: Routes = [
   { path: '', redirectTo: 'foods', pathMatch: 'full' },
   {
     path: 'foods',
-    canActivate: [authGuardFn],
+    canActivate: [authGuardFn, onboardingGuardFn],
     loadComponent: () =>
       import('./features/food-catalog/pages/food-catalog-page/food-catalog-page.component').then(
         (m) => m.FoodCatalogPageComponent
@@ -13,7 +15,7 @@ export const routes: Routes = [
   },
   {
     path: 'recipes',
-    canActivate: [authGuardFn],
+    canActivate: [authGuardFn, onboardingGuardFn],
     loadComponent: () =>
       import('./features/meal-prep/pages/recipe-list-page.component/recipe-list-page.component').then(
         (m) => m.RecipeListPageComponent
@@ -21,7 +23,7 @@ export const routes: Routes = [
   },
   {
     path: 'recipes/new',
-    canActivate: [authGuardFn],
+    canActivate: [authGuardFn, onboardingGuardFn],
     loadComponent: () =>
       import('./features/meal-prep/components/recipe-form.component/recipe-form.component').then(
         (m) => m.RecipeFormComponent
@@ -29,7 +31,7 @@ export const routes: Routes = [
   },
   {
     path: 'meal-planner',
-    canActivate: [authGuardFn],
+    canActivate: [authGuardFn, onboardingGuardFn],
     loadComponent: () =>
       import('./features/meal-prep/pages/meal-planner-page.component/meal-planner-page.component').then(
         (m) => m.MealPlannerPageComponent
@@ -45,7 +47,7 @@ export const routes: Routes = [
   },
   {
     path: 'ai-recipes',
-    canActivate: [authGuardFn],
+    canActivate: [authGuardFn, onboardingGuardFn],
     loadComponent: () =>
       import('./features/ai-recipe-generator/pages/ai-recipe-generator-page.component/ai-recipe-generator-page.component').then(
         (m) => m.AiRecipeGeneratorPageComponent
