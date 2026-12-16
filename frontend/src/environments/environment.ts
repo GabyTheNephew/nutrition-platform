@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'https://medication-cookbook-creates-meant.trycloudflare.com/api',
+  apiBaseUrl: 'https://api.nutrition-platform.me/api',
   auth0: {
     domain: 'dev-ykl22wz2pmahv326.us.auth0.com',
     clientId: '3lVaX3yKiNVT7uQg4S5rO7M3js4wC3Dp',
