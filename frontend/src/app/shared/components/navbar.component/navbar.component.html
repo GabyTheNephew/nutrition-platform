@@ -4,6 +4,11 @@
   </div>
 
   <nav class="nav-links">
+    @if (permissionService.canManageFoods()) {
+      <a routerLink="/admin/foods" routerLinkActive="active" class="admin-link">
+        Admin
+      </a>
+    }
     <a routerLink="/foods" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
       Food Catalog
     </a>

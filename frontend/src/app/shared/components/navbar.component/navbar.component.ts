@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '@auth0/auth0-angular';
+import { PermissionService } from '../../../core/services/permission.service';
 
 @Component({
   selector: 'app-navbar',
@@ -12,7 +13,8 @@ import { AuthService } from '@auth0/auth0-angular';
 })
 export class NavbarComponent {
   auth = inject(AuthService);
-
+  permissionService = inject(PermissionService);
+  
   login(): void {
     this.auth.loginWithRedirect();
   }
