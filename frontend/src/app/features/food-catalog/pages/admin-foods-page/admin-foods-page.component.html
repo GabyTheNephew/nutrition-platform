@@ -1,0 +1,243 @@
+<section class="admin-container">
+  <header class="admin-header">
+    <div>
+      <h2>Food Catalog Administration</h2>
+      <p>Create, edit, and remove catalog entries (all values per 100g).</p>
+    </div>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        (click)="loadFoods(true)"
+        [disabled]="isLoading()">
+        Refresh
+      </button>
+
+      @if (permissionService.canCreateFood()) {
+        <button type="button" class="btn btn-primary" (click)="openCreateForm()">
+          + Add Food
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="banner banner-success">
+      <span>{{ successMessage() }}</span>
+      <button type="button" class="banner-close" (click)="successMessage.set('')">×</button>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="banner banner-error">
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="banner-close" (click)="errorMessage.set('')">×</button>
+    </div>
+  }
+
+  @if (isFormOpen()) {
+    <section class="form-card">
+      <div class="form-card-header">
+        <h3>{{ editingFoodId() ? 'Edit Food Item' : 'Add New Food Item' }}</h3>
+        <button type="button" class="btn-link" (click)="closeForm()">Cancel</button>
+      </div>
+
+      <form [formGroup]="foodForm" (ngSubmit)="submitForm()" novalidate>
+        <div class="form-grid">
+          <div class="form-field field-wide">
+            <label for="food-name">Name *</label>
+            <input
+              id="food-name"
+              type="text"
+              formControlName="name"
+              placeholder="e.g., Greek Yogurt 2%" />
+            @if (foodForm.controls.name.touched && foodForm.controls.name.invalid) {
+              <small class="field-error">Food name is required.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="food-calories">Calories (kcal)</label>
+            <input
+              id="food-calories"
+              type="number"
+              step="0.1"
+              min="0"
+              formControlName="calories"
+              placeholder="Auto if empty" />
+            <small class="field-hint">
+              Est. from macros: {{ estimatedCalories() }} kcal
+            </small>
+            @if (foodForm.controls.calories.touched && foodForm.controls.calories.invalid) {
+              <small class="field-error">Calories cannot be negative.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="food-protein">Protein (g) *</label>
+            <input
+              id="food-protein"
+              type="number"
+              step="0.1"
+              min="0"
+              formControlName="protein" />
+            @if (foodForm.controls.protein.touched && foodForm.controls.protein.invalid) {
+              <small class="field-error">Enter a value ≥ 0.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="food-carbs">Carbohydrates (g) *</label>
+            <input
+              id="food-carbs"
+              type="number"
+              step="0.1"
+              min="0"
+              formControlName="carbohydrates" />
+            @if (foodForm.controls.carbohydrates.touched && foodForm.controls.carbohydrates.invalid) {
+              <small class="field-error">Enter a value ≥ 0.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="food-fat">Fat (g) *</label>
+            <input
+              id="food-fat"
+              type="number"
+              step="0.1"
+              min="0"
+              formControlName="fat" />
+            @if (foodForm.controls.fat.touched && foodForm.controls.fat.invalid) {
+              <small class="field-error">Enter a value ≥ 0.</small>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="food-fiber">Fiber (g)</label>
+            <input
+              id="food-fiber"
+              type="number"
+              step="0.1"
+              min="0"
+              formControlName="fiber" />
+            @if (foodForm.controls.fiber.touched && foodForm.controls.fiber.invalid) {
+              <small class="field-error">Fiber cannot be negative.</small>
+            }
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" (click)="closeForm()">
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="foodForm.invalid || isSaving()">
+            @if (isSaving()) {
+              Saving...
+            } @else {
+              {{ editingFoodId() ? 'Save Changes' : 'Create Food' }}
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <div class="toolbar">
+    <input
+      type="text"
+      class="search-input"
+      placeholder="Filter foods by name..."
+      [value]="searchQuery()"
+      (input)="onSearchInput($event)" />
+    <span class="count-badge">
+      {{ filteredFoods().length }} / {{ foods().length }} items
+    </span>
+  </div>
+
+  @if (isLoading()) {
+    <p class="status-msg">Loading catalog...</p>
+  } @else {
+    <div class="table-wrapper">
+      <table class="foods-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th class="num">Calories</th>
+            <th class="num">Protein</th>
+            <th class="num">Carbs</th>
+            <th class="num">Fat</th>
+            <th class="num">Fiber</th>
+            <th>Dominant</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (food of filteredFoods(); track food.id) {
+            <tr>
+              <td class="food-name">{{ food.name }}</td>
+              <td class="num">{{ food.calories | number:'1.0-1' }} kcal</td>
+              <td class="num">{{ food.protein | number:'1.0-1' }}g</td>
+              <td class="num">{{ food.carbohydrates | number:'1.0-1' }}g</td>
+              <td class="num">{{ food.fat | number:'1.0-1' }}g</td>
+              <td class="num">{{ (food.fiber ?? 0) | number:'1.0-1' }}g</td>
+              <td>
+                <span
+                  class="macro-badge"
+                  [class.protein]="food.dominantMacro === 'PROTEIN'"
+                  [class.carbohydrate]="food.dominantMacro === 'CARBOHYDRATE'"
+                  [class.fat]="food.dominantMacro === 'FAT'">
+                  {{ food.dominantMacro }}
+                </span>
+              </td>
+              <td class="actions-col">
+                @if (confirmDeleteId() === food.id) {
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-danger"
+                    (click)="confirmDelete(food)"
+                    [disabled]="deletingId() === food.id">
+                    {{ deletingId() === food.id ? 'Deleting...' : 'Confirm' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-secondary"
+                    (click)="cancelDelete()"
+                    [disabled]="deletingId() === food.id">
+                    Cancel
+                  </button>
+                } @else {
+                  @if (permissionService.canUpdateFood()) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-secondary"
+                      (click)="openEditForm(food)">
+                      Edit
+                    </button>
+                  }
+                  @if (permissionService.canDeleteFood()) {
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-danger-outline"
+                      (click)="requestDelete(food.id)">
+                      Delete
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-cell">
+                No food items match your current filter.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -22,6 +22,16 @@
     align-items: center;
     gap: 1.5rem;
 
+    &.admin-link {
+        color: #7c3aed;
+
+        &:hover,
+        &.active {
+          color: #6d28d9;
+          background-color: #f5f3ff;
+        }
+      }
+
     a {
       text-decoration: none;
       color: #475569;
