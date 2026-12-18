@@ -11,6 +11,10 @@ permissions:
   packages: write
   security-events: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   # 1. Secret Scanning — previne urcarea accidentală de chei API / parole
   secret-scan:
@@ -42,8 +46,8 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Compile & Package all microservices
-        run: mvn -f backend/pom.xml clean package -DskipTests -B
+      - name: Compile, Test & Package all microservices
+        run: mvn -f backend/pom.xml clean package -B
 
       - name: Upload compiled JARs
         uses: actions/upload-artifact@v4
