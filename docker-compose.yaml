@@ -1,8 +1,10 @@
 services:
-  # 1. Baza de date
+  # 1. Baza de date locală
   postgres-nutrition:
     image: postgres:16-alpine
     container_name: postgres-nutrition
+    profiles:
+      - local-db
     environment:
       POSTGRES_DB: ${DB_NAME:-food_catalog_db}
       POSTGRES_USER: ${DB_USER:-postgres}
@@ -39,19 +41,16 @@ services:
       dockerfile: Dockerfile
     container_name: food-catalog-service
     environment:
-      DB_HOST: postgres-nutrition
-      DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-food_catalog_db}
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres-nutrition:5432/food_catalog_db}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
+      SHOW_SQL: ${SHOW_SQL:-false}
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8081:8081"
     depends_on:
-      postgres-nutrition:
-        condition: service_healthy
       eurekaserver:
         condition: service_started
     networks:
@@ -65,19 +64,16 @@ services:
       dockerfile: Dockerfile
     container_name: meal-prep-service
     environment:
-      DB_HOST: postgres-nutrition
-      DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-food_catalog_db}
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres-nutrition:5432/food_catalog_db}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
+      SHOW_SQL: ${SHOW_SQL:-false}
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8082:8082"
     depends_on:
-      postgres-nutrition:
-        condition: service_healthy
       eurekaserver:
         condition: service_started
       food-catalog-service:
@@ -86,6 +82,7 @@ services:
       - nutrition-network
     restart: unless-stopped
 
+  # 5. Microserviciul AI Recipe
   ai-recipe-service:
     build:
       context: ./backend/ai-recipe-service
@@ -110,32 +107,30 @@ services:
       - nutrition-network
     restart: unless-stopped
 
+  # 6. Microserviciul User Profile
   user-service:
     build:
       context: ./backend/user-service
       dockerfile: Dockerfile
     container_name: user-service
     environment:
-      DB_HOST: postgres-nutrition
-      DB_PORT: 5432
-      DB_NAME: ${DB_NAME:-food_catalog_db}
+      DB_URL: ${DB_URL:-jdbc:postgresql://postgres-nutrition:5432/food_catalog_db}
       DB_USER: ${DB_USER:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:-postgrespassword}
+      SHOW_SQL: ${SHOW_SQL:-false}
       EUREKA_URI: http://eurekaserver:8761/eureka/
       AUTH0_ISSUER_URI: ${AUTH0_ISSUER_URI}
       AUTH0_AUDIENCE: ${AUTH0_AUDIENCE}
     ports:
       - "8084:8084"
     depends_on:
-      postgres-nutrition:
-        condition: service_healthy
       eurekaserver:
         condition: service_started
     networks:
       - nutrition-network
     restart: unless-stopped
 
-  # 5. API Gateway (Netty Reactive Proxy)
+  # 7. API Gateway (Netty Reactive Proxy)
   gatewayserver:
     build:
       context: ./backend/gatewayserver
@@ -155,12 +150,14 @@ services:
       - nutrition-network
     restart: unless-stopped
 
-  # 6. Interfața Angular (Nginx)
+  # 8. Interfața Angular
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: frontend
+    profiles:
+      - local-ui
     ports:
       - "4200:80"
     depends_on:
