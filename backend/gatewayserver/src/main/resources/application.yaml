@@ -47,6 +47,12 @@ auth0:
 app:
   cors:
     allowed-origins: ${FRONTEND_URL:http://localhost:4200}
+  rate-limit:
+    window-seconds: ${RATE_LIMIT_WINDOW_SECONDS:60}
+    ai:
+      max-requests: ${AI_RATE_LIMIT_MAX:5}
+    general:
+      max-requests: ${GENERAL_RATE_LIMIT_MAX:60}
 
 eureka:
   client:
